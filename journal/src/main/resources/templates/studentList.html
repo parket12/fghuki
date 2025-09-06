@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Студенты - Учебный журнал</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 20px;
+        }
+        
+        .header {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            color: #7f8c8d;
+        }
+        
+        .section { 
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 20px; 
+            margin: 20px 0; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .form-group { 
+            margin: 10px 0; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .form-group label { 
+            color: #2c3e50;
+            min-width: 100px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select { 
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #333;
+            padding: 8px 12px;
+            flex: 1;
+            font-size: 1em;
+        }
+        
+        .form-group input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        button { 
+            background: #3498db;
+            border: 1px solid #3498db;
+            color: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .danger-btn {
+            background: #e74c3c;
+            border-color: #e74c3c;
+        }
+        
+        .danger-btn:hover {
+            background: #c0392b;
+            border-color: #c0392b;
+        }
+        
+        .student-item { 
+            background: #fff;
+            border: 1px solid #ddd; 
+            margin: 15px 0; 
+            padding: 20px; 
+            transition: all 0.3s ease;
+        }
+        
+        .student-item:hover {
+            border-color: #3498db;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .student-actions { 
+            margin-top: 15px; 
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .pagination { 
+            margin: 30px 0; 
+            text-align: center; 
+        }
+        
+        .pagination a { 
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #333;
+            margin: 0 5px; 
+            padding: 8px 12px; 
+            text-decoration: none; 
+            transition: all 0.3s ease;
+        }
+        
+        .pagination a:hover {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .pagination a.active { 
+            background: #3498db;
+            border-color: #3498db;
+            color: white;
+        }
+        
+        .nav-links {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            margin: 0 10px;
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .nav-links a:hover {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .student-name {
+            color: #2c3e50;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0 15px 0;
+        }
+        
+        .stats {
+            text-align: center;
+            font-size: 1.1em;
+            color: #7f8c8d;
+        }
+        
+        .stats strong {
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Студенты</h1>
+            <div class="subtitle">Управление студентами</div>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="section stats">
+            <strong>Всего студентов: <span th:text="${totalCount}">0</span></strong>
+        </div>
+
+        <!-- Форма добавления -->
+        <div class="section">
+            <h3>Добавить нового студента</h3>
+            <form action="/students/add" method="post">
+                <div class="form-group">
+                    <label>Имя:</label>
+                    <input type="text" name="name" required placeholder="Введите имя">
+                    <label>Фамилия:</label>
+                    <input type="text" name="lastName" required placeholder="Введите фамилию">
+                    <label>Отчество:</label>
+                    <input type="text" name="firstName" required placeholder="Введите отчество">
+                    <label>Доп. имя:</label>
+                    <input type="text" name="middleName" required placeholder="Дополнительное имя">
+                </div>
+                <button type="submit">Добавить студента</button>
+            </form>
+        </div>
+
+        <!-- Поиск и фильтры -->
+        <div class="section">
+            <h3>Поиск и фильтрация</h3>
+            <form method="get" action="/students">
+                <div class="form-group">
+                    <label>Поиск:</label>
+                    <input type="text" name="search" th:value="${search}" placeholder="Поиск по всем полям">
+                    <button type="submit">Найти</button>
+                </div>
+                <div class="form-group">
+                    <label>Имя:</label>
+                    <input type="text" name="name" th:value="${name}" placeholder="Фильтр по имени">
+                    <label>Фамилия:</label>
+                    <input type="text" name="lastName" th:value="${lastName}" placeholder="Фильтр по фамилии">
+                    <label>Отчество:</label>
+                    <input type="text" name="firstName" th:value="${firstName}" placeholder="Фильтр по отчеству">
+                    <button type="submit">Фильтровать</button>
+                </div>
+                <input type="hidden" name="page" value="0">
+                <input type="hidden" name="size" value="10">
+            </form>
+        </div>
+
+        <!-- Массовые операции -->
+        <div class="section">
+            <h3>Массовые операции</h3>
+            <form id="bulkForm" method="post">
+                <div class="form-group">
+                    <label>ID:</label>
+                    <input type="text" id="selectedIds" name="ids" placeholder="Введите ID через запятую (например: 1,2,3)" style="flex: 2;">
+                    <button type="submit" formaction="/students/delete-multiple" onclick="return confirm('Удалить выбранных студентов?')" class="danger-btn">Удалить</button>
+                    <button type="submit" formaction="/students/logical-delete-multiple" onclick="return confirm('Скрыть выбранных студентов?')" class="danger-btn">Скрыть</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Список студентов -->
+        <h2 class="section-title">Список студентов:</h2>
+        <div th:each="student : ${students}" class="student-item">
+            <div class="student-name" th:text="${student.name + ' ' + student.lastName + ' ' + student.firstName + ' ' + student.middleName}"></div>
+            
+            <div class="student-actions">
+                <form action="/students/update" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${student.id}"/>
+                    <input type="text" name="name" th:value="${student.name}" placeholder="Имя" required style="width: 120px;"/>
+                    <input type="text" name="lastName" th:value="${student.lastName}" placeholder="Фамилия" required style="width: 120px;"/>
+                    <input type="text" name="firstName" th:value="${student.firstName}" placeholder="Отчество" required style="width: 120px;"/>
+                    <input type="text" name="middleName" th:value="${student.middleName}" placeholder="Доп. имя" required style="width: 120px;"/>
+                    <button type="submit">Обновить</button>
+                </form>
+                <form action="/students/delete" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${student.id}"/>
+                    <button type="submit" onclick="return confirm('Удалить студента?')" class="danger-btn">Удалить</button>
+                </form>
+                <form action="/students/logical-delete" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${student.id}"/>
+                    <button type="submit" onclick="return confirm('Скрыть студента?')" class="danger-btn">Скрыть</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Пагинация -->
+        <div class="pagination" th:if="${totalPages > 1}">
+            <a th:if="${currentPage > 0}" 
+               th:href="@{/students(page=${currentPage-1}, size=10, search=${search}, name=${name}, lastName=${lastName}, firstName=${firstName})}">Предыдущая</a>
+            
+            <span th:each="i : ${#numbers.sequence(0, totalPages-1)}">
+                <a th:if="${i != currentPage}" 
+                   th:href="@{/students(page=${i}, size=10, search=${search}, name=${name}, lastName=${lastName}, firstName=${firstName})}"
+                   th:text="${i+1}"></a>
+                <a th:if="${i == currentPage}" 
+                   class="active" 
+                   th:text="${i+1}"></a>
+            </span>
+            
+            <a th:if="${currentPage < totalPages-1}" 
+               th:href="@{/students(page=${currentPage+1}, size=10, search=${search}, name=${name}, lastName=${lastName}, firstName=${firstName})}">Следующая</a>
+        </div>
+
+        <!-- Навигация -->
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/students">Студенты</a>
+            <a href="/teachers">Преподаватели</a>
+            <a href="/courses">Курсы</a>
+        </div>
+    </div>
+</body>
+</html>
